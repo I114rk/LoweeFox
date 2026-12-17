@@ -32,7 +32,7 @@ Build Tools 36.0.0 и переменная `ANDROID_HOME`.
 Из каталога `android/`:
 
 ```shell
-gradle :app:testDebugUnitTest :app:assembleDebug
+gradle :app:test :app:assembleDebug
 ```
 
 Файл: `app/build/outputs/apk/debug/app-debug.apk`.
