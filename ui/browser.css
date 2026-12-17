@@ -1,0 +1,191 @@
+/* LoweeFox · Ember */
+#main-window {
+  --lf-base: #100f16;
+  --lf-panel: #191820;
+  --lf-line: #34313e;
+  --lf-muted: #b6b2c2;
+  --lf-accent: #ff904c;
+  --lf-warm: #352329;
+  --lf-rail: 54px;
+}
+
+#main-window[privatebrowsingmode="temporary"] {
+  --lf-accent: #c596ff;
+  --lf-warm: #322442;
+}
+
+@media not (forced-colors: active) {
+  #main-window {
+    color-scheme: dark;
+    --toolbox-background-color: var(--lf-base) !important;
+    --toolbox-background-color-inactive: var(--lf-base) !important;
+    --toolbox-text-color: #efedf6 !important;
+    --toolbox-text-color-inactive: var(--lf-muted) !important;
+    --toolbar-background-color: var(--lf-panel) !important;
+    --toolbar-color: #ece9f2 !important;
+    --toolbarbutton-icon-fill: currentColor !important;
+    --toolbarbutton-hover-background: #ffffff10 !important;
+    --toolbarbutton-active-background: #ffffff1b !important;
+    --tab-background-color-selected: var(--lf-warm) !important;
+    --tab-selected-textcolor: #fff6ef !important;
+    --tab-background-color-hover: #25232e !important;
+    --tab-selected-outline-color: transparent !important;
+    --tab-selected-shadow: none !important;
+    --tabs-navbar-separator-color: transparent !important;
+    --toolbar-field-background-color: var(--lf-base) !important;
+    --toolbar-field-color: #f7f5fa !important;
+    --toolbar-field-focus-color: #fff !important;
+    --toolbar-field-focus-background-color: #1e1c26 !important;
+    --focus-outline-color: var(--lf-accent) !important;
+    --chrome-content-separator-color: var(--lf-line) !important;
+    --urlbar-border-radius: 9px !important;
+  }
+  #main-window #navigator-toolbox {
+    background: var(--lf-base) !important;
+    color: #ece9f2 !important;
+    border-bottom: 1px solid var(--lf-line);
+  }
+  #main-window :is(#nav-bar, #PersonalToolbar) {
+    background: var(--lf-panel) !important;
+    color: #e7e4f0 !important;
+  }
+  #main-window #TabsToolbar {
+    background: transparent !important;
+    color: var(--lf-muted) !important;
+  }
+  #main-window #tabbrowser-tabs .tab-background {
+    border-radius: 9px;
+  }
+  #main-window #tabbrowser-tabs .tab-background[selected] {
+    background: linear-gradient(110deg, var(--lf-warm), #24222e) !important;
+    box-shadow: inset 0 2px var(--lf-accent), inset 0 0 0 1px #ffffff0f !important;
+  }
+  #main-window .tabbrowser-tab[selected] .tab-label {
+    font-weight: 600;
+    color: #fff9f3;
+  }
+  #main-window .tabbrowser-tab .tab-close-button:hover {
+    background-color: var(--lf-accent);
+    color: #16121b;
+  }
+  #main-window :is(#tabs-newtab-button, #new-tab-button):hover {
+    color: var(--lf-accent);
+  }
+  #main-window #nav-bar {
+    padding-block: 4px;
+    box-shadow: none !important;
+  }
+  #main-window #urlbar-background {
+    border: 1px solid var(--lf-line) !important;
+    border-radius: 10px !important;
+  }
+  #main-window #urlbar[focused] > #urlbar-background {
+    border-color: var(--lf-accent) !important;
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--lf-accent) 10%, transparent),
+                0 8px 26px #0003 !important;
+  }
+  #main-window #urlbar-input { caret-color: var(--lf-accent); }
+  #main-window .urlbarView-row[selected] {
+    background-color: var(--lf-warm) !important;
+    color: white !important;
+  }
+}
+
+#TabsToolbar > .titlebar-spacer[type="pre-tabs"] { display: none; }
+#lf-toggle, #lf-rail button {
+  appearance: none;
+  -moz-window-dragging: no-drag;
+  cursor: pointer;
+  background: none;
+  border: none;
+  margin: 0;
+  padding: 0;
+  min-width: 0;
+  color: inherit;
+  box-shadow: none;
+}
+#lf-toggle {
+  width: var(--lf-rail);
+  align-self: stretch;
+  background: center / 28px no-repeat url("chrome://branding/content/about-logo.svg");
+}
+#lf-toggle:hover { background-size: 32px; }
+#lf-toggle:focus-visible, #lf-rail button:focus-visible {
+  outline: 2px solid var(--lf-accent);
+  outline-offset: -2px;
+}
+#lf-rail {
+  order: -10;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  flex: none;
+  width: var(--lf-rail);
+  padding: 10px 6px;
+  gap: 12px;
+  overflow: hidden auto;
+  scrollbar-width: none;
+  border-inline-end: 1px solid var(--lf-line);
+  background: var(--lf-base);
+  color: var(--lf-muted);
+}
+#lf-rail[hidden], :root:is([inFullscreen], [inDOMFullscreen], [customizing],
+  [chromehidden~="toolbar"], [chromehidden~="extrachrome"]) #lf-rail,
+:root[chromehidden~="toolbar"] #lf-toggle { display: none !important; }
+#lf-rail.wide { width: 184px; }
+#lf-rail > div {
+  display: grid;
+  gap: 5px;
+  flex: none;
+}
+#lf-rail > div + div::before {
+  content: "";
+  height: 1px;
+  background: var(--lf-line);
+  margin: 0 9px 7px;
+}
+#lf-rail > div:last-child { margin-block-start: auto; }
+#lf-rail button {
+  position: relative;
+  display: flex;
+  align-items: center;
+  height: 41px;
+  padding-inline: 10px;
+  gap: 13px;
+  border-radius: 10px;
+  font: 500 13px "Segoe UI", sans-serif;
+  white-space: nowrap;
+}
+#lf-rail button > svg { width: 21px; height: 21px; flex: none; }
+#lf-rail:not(.wide) span { display: none; }
+#lf-rail.wide [data-action="expand"] svg { transform: rotate(180deg); }
+#lf-rail button:hover { color: #fff; background: #282632; }
+#lf-rail button.active, #lf-rail button:active {
+  color: var(--lf-accent);
+  background: var(--lf-warm);
+}
+#lf-rail button.active::before {
+  content: "";
+  position: absolute;
+  inset-inline-start: -6px;
+  height: 21px;
+  width: 3px;
+  border-radius: 3px;
+  background: currentColor;
+  box-shadow: 1px 0 11px currentColor;
+}
+@media (max-width: 760px) {
+  #lf-rail.wide { width: var(--lf-rail); }
+  #lf-rail span, #lf-rail [data-action="expand"] { display: none; }
+}
+@media (max-height: 640px) {
+  #lf-rail button { height: 34px; }
+  #lf-rail > div { gap: 2px; }
+  #lf-rail { padding-block: 4px; gap: 6px; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  #lf-toggle { transition: background-size .16s ease; }
+  #lf-rail button, #tabbrowser-tabs .tab-background {
+    transition: color .15s, background-color .15s, box-shadow .15s;
+  }
+}

@@ -12,12 +12,24 @@ fn launch() -> io::Result<()> {
         .join("Profile");
     fs::create_dir_all(&profile)?;
 
-    Command::new(app.join("firefox.exe"))
+    // Two LoweeFox releases can share a Gecko build ID. Invalidate the UI
+    // startup cache once when changing versions, including ZIP upgrades.
+    let version = include_str!("../VERSION").trim();
+    let marker = profile.join("loweefox-version");
+    let changed = fs::read_to_string(&marker).unwrap_or_default() != version;
+    let mut command = Command::new(app.join("firefox.exe"));
+    if changed {
+        command.env("MOZ_PURGE_CACHES", "1");
+    }
+    command
         .env("MOZ_CRASHREPORTER_DISABLE", "1")
         .arg("-profile")
         .arg(profile)
         .args(env::args_os().skip(1))
         .spawn()?;
+    if changed {
+        let _ = fs::write(marker, version);
+    }
     Ok(())
 }
 

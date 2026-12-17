@@ -4,3 +4,9 @@
 /.tools-test/
 /.venv/
 __pycache__/
+/android/.gradle/
+/android/.idea/
+/android/local.properties
+/android/**/build/
+*.jks
+*.keystore

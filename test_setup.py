@@ -1,10 +1,11 @@
 """Exercise the same NSIS upgrade path without touching the user's install."""
 
 import subprocess
+from zipfile import ZipFile
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
-from build import BUILD, VERSION, setup
+from build import BUILD, DIST, VERSION, setup
 
 
 def install(executable, success=True):
@@ -26,14 +27,20 @@ def test_setup():
         profile = root / "test-install/Profile"
         profile.mkdir()
         (profile / "sentinel").write_text("keep")
-        # Simulate the previous version and a DLL no longer packaged.
-        marker.write_text("[LoweeFox]\nVersion=0.0.9\n")
+        # Use the actual 0.1.0 payload when available. NSIS adds the marker.
+        previous = DIST / "LoweeFox-0.1.0-win64-ru.zip"
+        if previous.exists():
+            with ZipFile(previous) as archive:
+                archive.extractall(target.parent)
+            print("Upgrade from", previous.name)
+        marker.write_text("[LoweeFox]\nVersion=0.1.0\n")
         stale = target / "app/obsolete.dll"
         stale.write_bytes(b"old")
         install(exe)
         assert VERSION in marker.read_text()
         assert not stale.exists()
         assert (target / "app/firefox.exe").is_file()
+        assert (target / "LoweeFox.exe").read_bytes() == (DIST / "LoweeFox/LoweeFox.exe").read_bytes()
         assert (profile / "sentinel").read_text() == "keep"
         marker.write_text("[LoweeFox]\nVersion=9.0.0\n")
         install(exe, success=False)

@@ -8,10 +8,48 @@ import time
 from pathlib import Path
 
 from marionette_driver.marionette import Marionette
+from marionette_driver.wait import Wait
 
 ROOT = Path(__file__).resolve().parent
 EXE = ROOT / "dist/LoweeFox/LoweeFox.exe"
-SHOTS = ROOT / "build/shots"
+SHOTS = ROOT / "build/shots-0.2.0"
+
+
+def check_rail(client):
+    def click(action):
+        selector = "#lf-toggle" if action == "toggle" else f'#lf-rail [data-action="{action}"]'
+        client.execute_script("document.querySelector(arguments[0]).click()", script_args=[selector])
+
+    def expect(expression):
+        Wait(client, timeout=6).until(lambda c: c.execute_script("return " + expression))
+
+    click("expand")
+    expect("document.getElementById('lf-rail').offsetWidth > 150")
+    click("toggle")
+    expect("document.getElementById('lf-rail').offsetWidth === 0")
+    click("toggle")
+    expect("document.getElementById('lf-rail').offsetWidth > 150")
+    click("bookmarks")
+    expect("window.SidebarController.currentID === 'viewBookmarksSidebar'")
+    click("history")
+    expect("window.SidebarController.currentID === 'viewHistorySidebar'")
+    click("history")
+    expect("!window.SidebarController.isOpen")
+    count = client.execute_script("return gBrowser.tabs.length")
+    click("downloads")
+    expect("gBrowser.currentURI.spec === 'about:downloads'")
+    click("passwords")
+    expect("gBrowser.currentURI.spec.startsWith('about:logins')")
+    click("downloads")
+    expect("gBrowser.currentURI.spec === 'about:downloads'")
+    assert client.execute_script("return gBrowser.tabs.length") == count + 1
+    click("settings")
+    expect("gBrowser.currentURI.spec.startsWith('about:preferences')")
+    click("home")
+    expect("gBrowser.currentURI.spec === 'about:newtab'")
+    time.sleep(2)
+    (SHOTS / "sidebar.png").write_bytes(client.screenshot(format="binary", full=False))
+    print("Sidebar: visibility, native panels, page navigation and tab reuse passed")
 
 
 def check(temp):
@@ -97,6 +135,7 @@ def check(temp):
         time.sleep(1)
         client.set_context("chrome")
         (SHOTS / "imported.png").write_bytes(client.screenshot(format="binary", full=False))
+        check_rail(client)
     finally:
         client._request_in_app_shutdown()
         client.delete_session(send_request=False)

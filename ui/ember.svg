@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 370" fill="none">
+  <defs>
+    <linearGradient id="sun" gradientUnits="userSpaceOnUse" x1="0" x2="1600">
+      <stop stop-color="#b967f9" stop-opacity=".48"/>
+      <stop offset=".38" stop-color="#fe6383" stop-opacity=".26"/>
+      <stop offset=".78" stop-color="#ff802c" stop-opacity=".67"/>
+      <stop offset="1" stop-color="#ffbe58" stop-opacity=".28"/>
+    </linearGradient>
+    <g id="lines" stroke="url(#sun)" stroke-width="1.1">
+      <path d="M-50 72 C410 82 530 350 930 264 S1340 48 1690 22"/>
+      <path d="M-50 86 C410 84 530 338 930 268 S1340 46 1690 36"/>
+      <path d="M-50 100 C410 86 530 326 930 272 S1340 44 1690 50"/>
+      <path d="M-50 114 C410 88 530 314 930 276 S1340 42 1690 64"/>
+      <path d="M-50 128 C410 90 530 302 930 280 S1340 40 1690 78"/>
+      <path d="M-50 142 C410 92 530 290 930 284 S1340 38 1690 92"/>
+      <path d="M-50 156 C410 94 530 278 930 288 S1340 36 1690 106"/>
+      <path d="M-50 170 C410 96 530 266 930 292 S1340 34 1690 120"/>
+    </g>
+  </defs>
+  <use href="#lines" opacity=".56"/>
+  <use href="#lines" transform="translate(-49 55) scale(1.05 .94)" opacity=".37"/>
+  <use href="#lines" transform="translate(0 104) scale(1 .91)" opacity=".21"/>
+</svg>

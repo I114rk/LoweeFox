@@ -1,0 +1,35 @@
+@media not (forced-colors: active) {
+  body:not(.lightWallpaper, .darkWallpaper) {
+    color-scheme: dark;
+    --newtab-background-color: #121119;
+    --newtab-background-color-secondary: #211f2b;
+    --newtab-text-primary-color: #f8f6fb;
+    --newtab-wordmark-color: #fff8f4;
+    --newtab-primary-action-background: #ff904c;
+    --newtab-element-hover-color: #ffffff12;
+    --newtab-textbox-background-color: #22202c;
+    --newtab-textbox-focus-color: #ff904c;
+    background:
+      url("chrome://branding/content/ember.png") center bottom / 100% auto no-repeat fixed,
+      radial-gradient(ellipse at 87% 109%, #6d2d3470, transparent 56%),
+      radial-gradient(ellipse at 8% 2%, #41295760, transparent 58%),
+      #121119;
+  }
+  .logo-and-wordmark .logo {
+    filter: drop-shadow(0 6px 21px #ff68302b);
+  }
+  .logo-and-wordmark .wordmark {
+    background-size: 159px;
+    width: 159px;
+  }
+  body:not(.lightWallpaper, .darkWallpaper) .search-wrapper content-search-handoff-ui {
+    --content-search-handoff-ui-border-radius: 16px;
+    --content-search-handoff-ui-background-color: #24222ee8;
+    --content-search-handoff-ui-unfocused-border-color: #49414f;
+    --content-search-handoff-ui-color: #eee9f4;
+    --content-search-handoff-ui-fakefocus-box-shadow-inner: #ff904c33;
+  }
+  body:not(.lightWallpaper, .darkWallpaper) .search-wrapper content-search-handoff-ui:hover {
+    --content-search-handoff-ui-unfocused-border-color: #ff904c;
+  }
+}

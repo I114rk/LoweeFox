@@ -1,5 +1,6 @@
 """Build the Russian Windows x64 edition of LoweeFox."""
 
+import argparse
 import hashlib
 import os
 import re
@@ -15,7 +16,8 @@ from resvg_py import svg_to_bytes
 
 from omni import repack
 
-VERSION = "0.1.0"
+ROOT = Path(__file__).resolve().parent
+VERSION = (ROOT / "VERSION").read_text().strip()
 ESR = "153.9.0esr"
 SHA512 = (
     "b4c716e2ead8e18d5fd712c50c940ab0f806975d52715d4d647a00ce2734d621"
@@ -25,9 +27,9 @@ NSIS_SHA512 = (
     "54a3228b361d98d749396a511b3e2dae5e250fef81bd83f68ab017a4c8a585e5"
     "0fd2973dde22a5580a0ff38dd596b6a3f181b5f42567d23f9d0a8fe1511cfdf9"
 )
-ROOT = Path(__file__).resolve().parent
 BUILD = ROOT / "build"
 DIST = ROOT / "dist"
+UI = ROOT / "ui"
 LOGO = (ROOT / "branding/fox.svg").read_text(encoding="utf-8")
 PRIVATE = LOGO.replace("#ffbf35", "#db94ff").replace("#ff7324", "#9542ee").replace("#ef354e", "#5533bf")
 WORDMARK = (ROOT / "branding/wordmark.svg").read_bytes()
@@ -139,8 +141,7 @@ def browser_resource(name, data):
         canvas.save(out, "PNG")
         return out.getvalue()
     if name.endswith("/activity-stream.css"):
-        return data.replace(b"background-size: 105px;", b"background-size: 135px;").replace(
-            b"width: 105px;", b"width: 135px;")
+        return data + b"\n" + (UI / "newtab.css").read_bytes()
     if name.endswith("/branding/aboutDialog.css"):
         return data.replace(b"#20123a", b"#201925") + b"""
 #updateDeck, #updateIcon, #release, #currentChannelText, #contributeDesc,
@@ -158,6 +159,16 @@ def browser_resource(name, data):
 """
     if name.endswith("/browser/browser.xhtml"):
         data = replace_once(data, b'<html id="main-window"', b'<html id="main-window" icon="main-window"')
+        data = replace_once(data, b"</head>", b"""
+  <link rel="stylesheet" href="chrome://browser/skin/loweefox.css"/>
+  <script src="chrome://browser/content/loweefox.js"></script>
+</head>""")
+        tabs = b'<hbox id="TabsToolbar-customization-target" flex="1">'
+        data = replace_once(data, tabs, b"""
+      <html:button id="lf-toggle" type="button" aria-controls="lf-rail" aria-label="LoweeFox"/>
+      """ + tabs)
+        browser = b'<hbox flex="1" id="browser">'
+        data = replace_once(data, browser, browser + (BUILD / "sidebar.xhtml").read_bytes())
         anchor = b'<toolbarbutton id="appMenu-passwords-button"'
         return replace_once(data, anchor, b"""
       <toolbarbutton id="loweefox-import" class="subviewbutton"
@@ -168,6 +179,33 @@ def browser_resource(name, data):
         data = replace_once(data, b'"about:welcome"', b'"about:preferences#general-migrate-autoclose"')
         return data + b"\n" + (ROOT / "branding/privacy.js").read_bytes()
     return data
+
+
+def compile_rust(source, target, *options):
+    flags = []
+    kits = Path(os.environ["ProgramFiles(x86)"]) / "Windows Kits/10"
+    if not shutil.which("link.exe"):
+        # Standalone Build Tools can be present without VS registration.
+        tools = Path(os.environ["ProgramFiles(x86)"]) / "Microsoft Visual Studio"
+        paths = list(tools.glob("*/*/VC/Tools/MSVC/*/bin/Hostx64/x64/link.exe"))
+        if paths:
+            linker = max(paths)
+            sdk = max(kits.glob("Lib/*/um/x64")).parents[1]
+            flags = ["-C", f"linker={linker}", "-L", f"native={linker.parents[3] / 'lib/x64'}",
+                     "-L", f"native={sdk / 'um/x64'}", "-L", f"native={sdk / 'ucrt/x64'}"]
+    run("rustc", "--edition=2021", "-O", "-C", "panic=abort",
+        *flags, *options, source, "-o", target)
+    target.with_suffix(".pdb").unlink(missing_ok=True)
+
+
+def build_interface(app):
+    compile_rust("src/sidebar.rs", BUILD / "sidebar.exe")
+    run(BUILD / "sidebar.exe", BUILD / "sidebar.xhtml")
+    repack(app / "browser/omni.ja", browser_resource, {
+        "chrome/browser/skin/classic/browser/loweefox.css": (UI / "browser.css").read_bytes(),
+        "chrome/browser/content/browser/loweefox.js": (UI / "sidebar.js").read_bytes(),
+        "chrome/browser/content/branding/ember.png": svg_to_bytes(svg_path=str(UI / "ember.svg"), width=2560),
+    })
 
 
 def build_launcher(folder):
@@ -182,20 +220,11 @@ def build_launcher(folder):
 
     kits = Path(os.environ["ProgramFiles(x86)"]) / "Windows Kits/10"
     rc = shutil.which("rc.exe") or max(kits.glob("bin/*/x64/rc.exe"))
-    run(rc, "/nologo", "/fo", "build/launcher.res", "src/launcher.rc")
-    flags = []
-    if not shutil.which("link.exe"):
-        # Standalone Build Tools can be present without VS registration.
-        tools = Path(os.environ["ProgramFiles(x86)"]) / "Microsoft Visual Studio"
-        paths = list(tools.glob("*/*/VC/Tools/MSVC/*/bin/Hostx64/x64/link.exe"))
-        if paths:
-            linker = max(paths)
-            sdk = max(kits.glob("Lib/*/um/x64")).parents[1]
-            flags = ["-C", f"linker={linker}", "-L", f"native={linker.parents[3] / 'lib/x64'}",
-                     "-L", f"native={sdk / 'um/x64'}", "-L", f"native={sdk / 'ucrt/x64'}"]
-    run("rustc", "--edition=2021", "-O", "-C", "panic=abort",
-        *flags, "-C", "link-arg=build/launcher.res", "src/main.rs", "-o", folder / "LoweeFox.exe")
-    (folder / "LoweeFox.pdb").unlink(missing_ok=True)
+    rc_template = (ROOT / "src/launcher.rc").read_text()
+    (BUILD / "launcher.rc").write_text(rc_template.replace("@VERSION@", VERSION)
+                                       .replace("@NUMBERS@", VERSION.replace(".", ",") + ",0"))
+    run(rc, "/nologo", "/fo", "build/launcher.res", "build/launcher.rc")
+    compile_rust("src/main.rs", folder / "LoweeFox.exe", "-C", "link-arg=build/launcher.res")
 
 
 def setup(version=VERSION, test=False):
@@ -209,6 +238,9 @@ def setup(version=VERSION, test=False):
 
 
 def main():
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--unpacked", action="store_true", help="Build just the runnable directory")
+    args = parser.parse_args()
     filename = f"Firefox Setup {ESR}.exe"
     url = f"https://archive.mozilla.org/pub/firefox/releases/{ESR}/win64/ru/{quote(filename)}"
     installer = download(filename, url, SHA512)
@@ -226,7 +258,7 @@ def main():
                      "maintenanceservice.exe", "default-browser-agent.exe", "pingsender.exe"):
             (app / item).unlink(missing_ok=True)
         repack(app / "omni.ja", toolkit_resource)
-        repack(app / "browser/omni.ja", browser_resource)
+        build_interface(app)
         build_launcher(folder)
         shutil.copyfile(ROOT / "README.md", folder / "README.txt")
         target = DIST / folder.name
@@ -234,6 +266,14 @@ def main():
             target.rename(Path(tmp) / "previous")
         folder.rename(target)
 
+    if args.unpacked:
+        print(target / "LoweeFox.exe")
+        return
+    package(target)
+
+
+def package(target):
+    seven_zip = shutil.which("7z.exe") or Path(os.environ["ProgramFiles"]) / "7-Zip/7z.exe"
     archive = DIST / f"LoweeFox-{VERSION}-win64-ru.zip"
     archive.unlink(missing_ok=True)
     run(seven_zip, "a", "-tzip", "-mx=5", "-mmt=3", "-bso0", archive, target)

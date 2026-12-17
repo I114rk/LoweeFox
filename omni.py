@@ -19,12 +19,16 @@ def open_omni(data):
     return ZipFile(stream)
 
 
-def repack(path, transform):
+def repack(path, transform, extra=None):
+    extra = extra or {}
     data = path.read_bytes()
     preload_end, = unpack_from("<I", data)
     output = BytesIO()
     with open_omni(data) as source:
         start = source.infolist()[0].header_offset
+        # Reserve one central directory header per new resource. Their ASCII
+        # filenames have no extra fields or comments.
+        start += sum(46 + len(name.encode("ascii")) for name in extra)
         output.seek(start)
         new_preload_end = 0
         with ZipFile(output, "w") as archive:
@@ -32,6 +36,8 @@ def repack(path, transform):
                 archive.writestr(copy(entry), transform(entry.filename, source.read(entry)))
                 if entry.header_offset < preload_end:
                     new_preload_end = output.tell()
+            for name, content in extra.items():
+                archive.writestr(name, content)
             directory = output.tell()
 
     output.seek(directory)
