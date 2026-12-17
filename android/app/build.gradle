@@ -1,5 +1,5 @@
 plugins {
-    id "com.android.application" version "9.2.1"
+    id "com.android.application" version "9.5.3"
 }
 
 def releaseName = rootProject.file("../VERSION").text.trim()
@@ -7,7 +7,9 @@ def parts = releaseName.tokenize('.').collect { it.toInteger() }
 
 android {
     namespace "io.github.i114rk.loweefox"
-    compileSdk 37
+    compileSdk {
+        version = release(37) { minorApiLevel = 2 }
+    }
     defaultConfig {
         applicationId "io.github.i114rk.loweefox"
         minSdk 28
