@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256">
+  <defs>
+    <linearGradient id="fur" x1="0.35" y1="0" x2="0.6" y2="1">
+      <stop stop-color="#ffbf35"/>
+      <stop offset=".52" stop-color="#ff7324"/>
+      <stop offset="1" stop-color="#ef354e"/>
+    </linearGradient>
+    <linearGradient id="mask" x2=".15" y2="1">
+      <stop stop-color="#fff"/>
+      <stop offset="1" stop-color="#ffdec3"/>
+    </linearGradient>
+    <linearGradient id="ears" x2="0" y2="1">
+      <stop stop-color="#401c42"/>
+      <stop offset="1" stop-color="#c93146"/>
+    </linearGradient>
+  </defs>
+  <path fill="url(#fur)" d="M128 239C99 222 26 207 8 147L29 149Q12 133 7 110L30 116C18 86 13 53 18 21Q19 11 29 16Q70 36 90 64Q128 51 166 64Q186 36 227 16Q237 11 238 21C243 53 238 86 226 116L249 110Q244 133 227 149L248 147C230 207 157 222 128 239Z"/>
+  <path fill="url(#ears)" d="M36 42Q56 54 74 75L45 102Q36 77 36 42M220 42Q200 54 182 75L211 102Q220 77 220 42"/>
+  <path fill="#ffc047" d="M62 88Q88 57 128 57Q168 57 194 88Q156 73 128 127Q100 73 62 88"/>
+  <path fill="url(#mask)" d="M13 147C61 128 102 161 128 205C154 161 195 128 243 147C227 201 163 217 128 239C93 217 29 201 13 147Z"/>
+  <path fill="#251a34" d="M54 120Q84 122 103 154Q69 158 54 120M202 120Q172 122 153 154Q187 158 202 120M106 204Q106 195 128 195Q150 195 150 204Q150 215 128 228Q106 215 106 204"/>
+</svg>

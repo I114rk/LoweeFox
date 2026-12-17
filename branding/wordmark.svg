@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 460 80" fill="context-fill #211930">
+  <defs>
+    <path id="o" fill-rule="evenodd" d="M28 0C11 0 0 12 0 28S11 56 28 56S56 44 56 28S45 0 28 0M28 13C36 13 41 19 41 28S36 43 28 43S15 37 15 28S20 13 28 13Z"/>
+    <path id="e" fill-rule="evenodd" d="M54 33H16Q18 44 31 44Q40 44 46 38L53 48Q45 56 30 56C12 56 0 45 0 28C0 12 11 0 28 0C46 0 56 13 54 33M15 23H40Q39 12 28 12Q18 12 15 23"/>
+  </defs>
+  <path d="M3 5H19V61H49V75H3Z"/>
+  <use href="#o" x="50" y="20"/>
+  <path d="M105 21H121L130 55L140 21H153L163 55L172 21H187L170 75H156L146 44L136 75H122Z"/>
+  <use href="#e" x="187" y="20"/>
+  <use href="#e" x="245" y="20"/>
+  <path d="M306 5H354V19H322V35H349V49H322V75H306Z"/>
+  <use href="#o" x="350" y="20"/>
+  <path d="M404 21H421L431 37L441 21H458L440 47L459 75H441L431 58L420 75H403L422 47Z"/>
+</svg>

@@ -1,0 +1,6 @@
+/build/
+/dist/
+/.tools/
+/.tools-test/
+/.venv/
+__pycache__/
